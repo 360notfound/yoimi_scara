@@ -1,0 +1,668 @@
+<!-- Scroll down to line 125 in the <script> to add your file paths! -->
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>For Prince Yoimi</title>
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap');
+
+
+
+        :root {
+
+            --lavender-dark: #3d2b52;
+
+            --genshin-gold: #f3e5ab;
+
+            --genshin-gold-glow: rgba(243, 229, 171, 0.4);
+
+            --card-w: 110px;
+
+            --card-h: 165px;
+
+        }
+
+
+
+        body, html {
+
+            margin: 0; padding: 0; height: 100vh; width: 100vw;
+
+            font-family: "EB Garamond", serif;
+
+            background: radial-gradient(circle, #2e1a47 0%, #0d0d14 100%);
+
+            color: white; overflow: hidden;
+
+            border: 12px solid #1a1a2e; box-sizing: border-box;
+
+        }
+
+
+
+        .game-header { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 10; width: 100%; }
+
+        .genshin-title { font-size: 2.8rem; letter-spacing: 8px; color: var(--genshin-gold); text-shadow: 0 0 15px var(--genshin-gold-glow); margin: 0; text-transform: uppercase; }
+
+        .header-line { width: 350px; height: 1px; background: linear-gradient(90deg, transparent, var(--genshin-gold), transparent); margin: 5px auto; }
+
+
+
+        .game-container { display: grid; grid-template-columns: 240px 1fr 280px; height: 100%; width: 100%; }
+
+        .play-area { display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 60px 0; }
+
+
+
+        #side-bar { background: rgba(0,0,0,0.3); border-right: 1px solid rgba(243, 229, 171, 0.2); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15px; }
+
+        #log-bar { background: rgba(0,0,0,0.5); padding: 20px; display: flex; flex-direction: column; border-left: 1px solid rgba(243, 229, 171, 0.2); }
+
+
+
+        #element-orb { width: 65px; height: 65px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 20px rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; }
+
+        .orb-active { animation: orbPulse 2s infinite alternate; }
+
+        @keyframes orbPulse { from { transform: scale(1); box-shadow: 0 0 10px white; } to { transform: scale(1.1); box-shadow: 0 0 25px currentColor; } }
+
+
+
+        .hand { display: flex; justify-content: center; width: 100%; }
+
+        .card {
+
+            width: var(--card-w); height: var(--card-h); border-radius: 10px;
+
+            border: 2px solid rgba(255,255,255,0.7); box-shadow: 0 8px 15px rgba(0,0,0,0.6);
+
+            display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; position: relative;
+
+            background-size: cover; background-position: center; overflow: hidden;
+
+        }
+
+        .player-card { margin-left: -50px; }
+
+        .player-card:hover { transform: translateY(-30px) rotate(2deg); z-index: 100; border-color: var(--genshin-gold); }
+
+        .bot-card { background-color: var(--lavender-dark); border-color: var(--genshin-gold); margin-left: -75px; cursor: default; }
+
+
+
+        .pyro { background-color: #ff4d4d; } .hydro { background-color: #4d4dff; }
+
+        .anemo { background-color: #4dffcc; } .geo { background-color: #ffcc4d; }
+
+        
+
+        .card-label { 
+
+            background: rgba(0,0,0,0.6); width: 100%; text-align: center; 
+
+            padding: 4px 0; color: white; font-weight: bold; font-size: 1.4rem;
+
+            border-top: 1px solid rgba(255,255,255,0.2); text-shadow: 1px 1px 3px black;
+
+        }
+
+
+
+        #play-pile { position: relative; width: var(--card-w); height: var(--card-h); }
+
+        #play-pile .card { position: absolute; }
+
+
+
+        #overlay, #end-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; }
+
+        .color-choice { width: 80px; height: 80px; border-radius: 50%; margin: 15px; cursor: pointer; border: 3px solid white; }
+
+        
+
+        .genshin-btn { background: none; color: var(--genshin-gold); border: 1px solid var(--genshin-gold); padding: 8px 20px; border-radius: 4px; font-family: inherit; cursor: pointer; transition: 0.3s; margin-top: 5px;}
+
+        .genshin-btn:hover { background: var(--genshin-gold); color: black; }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+<!-- Background Audio Element -->
+
+<audio id="bgm" loop>
+
+    <source id="bgm-source" src="music.mp3" type="audio/mpeg">
+
+</audio>
+
+
+
+<div class="game-header">
+
+    <h1 class="genshin-title">A Gift For The Prince</h1>
+
+    <div class="header-line"></div>
+
+</div>
+
+
+
+<div class="game-container">
+
+    <div id="side-bar">
+
+        <div style="text-align: center;">
+
+            <p style="color: var(--genshin-gold); font-size: 0.7rem; letter-spacing: 2px;">ELEMENT</p>
+
+            <div id="element-orb" class="orb-active"></div>
+
+            <p id="element-text" style="font-weight: bold; font-size: 0.9rem; margin-top: 10px;"></p>
+
+        </div>
+
+        
+
+        <div class="header-line" style="width: 60%; opacity: 0.3;"></div>
+
+        
+
+        <!-- Music Control -->
+
+        <div style="text-align: center;">
+
+            <p style="color: var(--genshin-gold); font-size: 0.6rem; letter-spacing: 1px;">ORCHESTRA</p>
+
+            <button class="genshin-btn" onclick="game.toggleMusic()" id="music-btn">Play Music</button>
+
+        </div>
+
+
+
+        <div class="header-line" style="width: 60%; opacity: 0.3;"></div>
+
+
+
+        <div onclick="game.drawCard()" style="cursor: pointer; text-align: center;">
+
+            <div class="card bot-card" style="width: 60px; height: 90px; margin: 0;"></div>
+
+            <p style="color: var(--genshin-gold); font-size: 0.7rem; margin-top: 5px;">DRAW</p>
+
+        </div>
+
+        
+
+        <button class="genshin-btn" onclick="game.sortHand()">Sort</button>
+
+        <div id="turn-text" style="font-weight: bold; font-size: 0.8rem;">YOUR TURN</div>
+
+    </div>
+
+
+
+    <div class="play-area">
+
+        <div id="bot-hand" class="hand"></div>
+
+        <div id="play-pile"></div>
+
+        <div id="player-hand" class="hand"></div>
+
+    </div>
+
+
+
+    <div id="log-bar">
+
+        <h3 style="color: var(--genshin-gold); border-bottom: 1px solid; letter-spacing: 2px; margin: 0 0 10px 0;">Log</h3>
+
+        <div id="log-content" style="overflow-y: auto; flex-grow: 1; font-size: 0.85rem;"></div>
+
+    </div>
+
+</div>
+
+
+
+<div id="overlay">
+
+    <h2 style="color: var(--genshin-gold); letter-spacing: 5px;">SELECT ELEMENT</h2>
+
+    <div style="display: flex;">
+
+        <div class="color-choice pyro" onclick="game.setWildColor('pyro')"></div>
+
+        <div class="color-choice hydro" onclick="game.setWildColor('hydro')"></div>
+
+        <div class="color-choice anemo" onclick="game.setWildColor('anemo')"></div>
+
+        <div class="color-choice geo" onclick="game.setWildColor('geo')"></div>
+
+    </div>
+
+</div>
+
+
+
+<div id="end-screen">
+
+    <h1 id="end-status" style="font-size: 4rem; color: var(--genshin-gold);"></h1>
+
+    <button class="genshin-btn" onclick="location.reload()">Restart</button>
+
+</div>
+
+
+
+<script>
+
+    /** 
+
+     * 📂 LOCAL ASSETS CONFIGURATION
+
+     * Replace these with your file names on your PC
+
+     */
+
+    const ASSETS = {
+
+       pyro: 'https://cdn.discordapp.com/attachments/783334052949524521/1500823689938075698/Gemini_Generated_Image_7vjh0b7vjh0b7vjh.png?ex=69f9d67b&is=69f884fb&hm=64de9e95a2fa5dd8d4e4f326c6ae61ebbcc3040710764cda4d0a596acd1eaaaf&',
+
+        hydro: 'https://cdn.discordapp.com/attachments/783334052949524521/1500825190337085601/Gemini_Generated_Image_nn3blznn3blznn3b.png?ex=69f9d7e1&is=69f88661&hm=14522d8d346f69181d8595bdefaadc5a70b97876d47f901a9d277e1982ddb281&',
+
+        anemo: 'https://cdn.discordapp.com/attachments/783334052949524521/1500823689485226104/Gemini_Generated_Image_gr4gk2gr4gk2gr4g_1.png?ex=69f9d67b&is=69f884fb&hm=e394b63ac02ca3a6766ded06053620173e967efd5a548fb08323b7f6df2b49dc&',
+
+        geo: 'https://cdn.discordapp.com/attachments/783334052949524521/1500825190609850408/Gemini_Generated_Image_rgou61rgou61rgou.png?ex=69f9d7e1&is=69f88661&hm=dacb8f70753332212bb94d4b584d388dfdb7be648f9b789b3b95495428c87d9c&',
+
+        wild: 'https://cdn.discordapp.com/attachments/783334052949524521/1500833942650093669/Gemini_Generated_Image_t53hdft53hdft53h.png?ex=69f9e008&is=69f88e88&hm=765bab367fcc811b372957aef802c8c9c31d7a44e11e6c5447bb1a20c3b0010d',
+
+        back: 'https://cdn.discordapp.com/attachments/783334052949524521/1500833163205935165/Gemini_Generated_Image_jcqdmkjcqdmkjcqd.png?ex=69f9df4e&is=69f88dce&hm=570372b7e11d9f0a37b2157389ea88247acc7cb47a14a60b59ba408a742c5d1b' ,// Bot card back
+
+        music: 'music.mp3' // Put your song filename here
+
+    };
+
+
+
+ 
+
+    
+
+
+
+    const ELEMENTS = ['pyro', 'hydro', 'anemo', 'geo'];
+
+    const VALUES = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'SKIP', 'REV', '+2'];
+
+
+
+    class Card {
+
+        constructor(color, value) {
+
+            this.color = color;
+
+            this.value = value;
+
+            this.id = Math.random().toString(36).substr(2, 9);
+
+        }
+
+    }
+
+
+
+    class UnoGame {
+
+        constructor() {
+
+            this.deck = []; this.playPile = []; this.playerHand = []; this.botHand = [];
+
+            this.turn = 'player'; this.currentColor = ''; this.pendingWild = null;
+
+            this.musicPlaying = false;
+
+            
+
+            // Set music source
+
+            document.getElementById('bgm-source').src = ASSETS.music;
+
+            document.getElementById('bgm').load();
+
+            
+
+            this.init();
+
+        }
+
+
+
+        toggleMusic() {
+
+            const bgm = document.getElementById('bgm');
+
+            const btn = document.getElementById('music-btn');
+
+            if (this.musicPlaying) {
+
+                bgm.pause();
+
+                btn.innerText = "Play Music";
+
+            } else {
+
+                bgm.play().catch(e => console.log("Audio requires user interaction first"));
+
+                btn.innerText = "Pause Music";
+
+            }
+
+            this.musicPlaying = !this.musicPlaying;
+
+        }
+
+
+
+        init() {
+
+            ELEMENTS.forEach(el => { VALUES.forEach(val => { 
+
+                this.deck.push(new Card(el, val)); 
+
+                if(val !== '0') this.deck.push(new Card(el, val)); 
+
+            }); });
+
+            for(let i=0; i<4; i++) { this.deck.push(new Card('wild', 'WILD')); this.deck.push(new Card('wild', '+4')); }
+
+            this.shuffle(this.deck);
+
+            for(let i=0; i<7; i++) { this.playerHand.push(this.deck.pop()); this.botHand.push(this.deck.pop()); }
+
+            let start = this.deck.pop();
+
+            while(start.color === 'wild') { this.deck.unshift(start); start = this.deck.pop(); }
+
+            this.playPile.push(start);
+
+            this.currentColor = start.color;
+
+            this.render();
+
+            this.log("Domain activated. Ready your deck.");
+
+        }
+
+
+
+        shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } }
+
+        log(msg) {
+
+            const div = document.createElement('div'); div.innerText = `◈ ${msg}`;
+
+            document.getElementById('log-content').prepend(div);
+
+        }
+
+
+
+        drawCard() {
+
+            if(this.turn !== 'player') return;
+
+            this.playerHand.push(this.deck.pop());
+
+            this.turn = 'bot'; this.render();
+
+            setTimeout(() => this.botBrain(), 1200);
+
+        }
+
+
+
+        playCard(id, isPlayer) {
+
+            if(isPlayer && this.turn !== 'player') return;
+
+            const hand = isPlayer ? this.playerHand : this.botHand;
+
+            const card = hand.find(c => c.id === id);
+
+            const top = this.playPile[this.playPile.length - 1];
+
+
+
+            if(card.color === 'wild' || card.color === this.currentColor || card.value === top.value) {
+
+                hand.splice(hand.indexOf(card), 1);
+
+                this.playPile.push(card);
+
+                if(card.color === 'wild') {
+
+                    if(isPlayer) { this.pendingWild = card; document.getElementById('overlay').style.display = 'flex'; }
+
+                    else { this.botWild(card); }
+
+                } else {
+
+                    this.currentColor = card.color;
+
+                    this.handleEffects(card);
+
+                }
+
+            }
+
+        }
+
+
+
+        handleEffects(card) {
+
+            let next = this.turn === 'player' ? 'bot' : 'player';
+
+            if(['SKIP', 'REV', '+2', '+4'].includes(card.value)) {
+
+                if(card.value === '+2') this.give(next, 2);
+
+                if(card.value === '+4') this.give(next, 4);
+
+                next = this.turn;
+
+                this.log(this.turn + " triggered Elemental Burst!");
+
+            }
+
+            this.turn = next; this.render();
+
+            if(!this.checkWin() && this.turn === 'bot') setTimeout(() => this.botBrain(), 1200);
+
+        }
+
+
+
+        give(target, n) {
+
+            const hand = target === 'player' ? this.playerHand : this.botHand;
+
+            for(let i=0; i<n; i++) if(this.deck.length > 0) hand.push(this.deck.pop());
+
+        }
+
+
+
+        setWildColor(c) {
+
+            this.currentColor = c; document.getElementById('overlay').style.display = 'none';
+
+            this.handleEffects(this.pendingWild);
+
+        }
+
+
+
+        botWild(card) {
+
+            this.currentColor = ELEMENTS[Math.floor(Math.random()*4)];
+
+            this.handleEffects(card);
+
+        }
+
+
+
+        botBrain() {
+
+            const top = this.playPile[this.playPile.length-1];
+
+            const playable = this.botHand.filter(c => c.color === 'wild' || c.color === this.currentColor || c.value === top.value);
+
+            if(playable.length > 0) this.playCard(playable[0].id, false);
+
+            else { if(this.deck.length > 0) this.botHand.push(this.deck.pop()); this.turn = 'player'; this.render(); }
+
+        }
+
+
+
+        checkWin() {
+
+            if(this.playerHand.length === 0 || this.botHand.length === 0) {
+
+                document.getElementById('end-screen').style.display = 'flex';
+
+                document.getElementById('end-status').innerText = this.playerHand.length === 0 ? "VICTORY" : "DEFEAT";
+                 document.getElementById('end-msg').innerText = win ? "The domain has been conquered by the Prince Yoimi." : "The ley lines have faded. Try again, Prince Yoimi.";
+
+                return true;
+
+            }
+
+            return false;
+
+        }
+
+
+
+        sortHand() {
+
+            const order = ['pyro', 'hydro', 'anemo', 'geo', 'wild'];
+
+            this.playerHand.sort((a,b) => order.indexOf(a.color) - order.indexOf(b.color));
+
+            this.render();
+
+        }
+
+
+
+        render() {
+
+            const pHand = document.getElementById('player-hand');
+
+            const bHand = document.getElementById('bot-hand');
+
+            const pile = document.getElementById('play-pile');
+
+            const orb = document.getElementById('element-orb');
+
+
+
+            pHand.innerHTML = '';
+
+            this.playerHand.forEach(c => {
+
+                const d = document.createElement('div');
+
+                d.className = `card player-card ${c.color}`;
+
+                d.style.backgroundImage = `url('${ASSETS[c.color]}')`;
+
+                d.innerHTML = `<div class="card-label">${c.value}</div>`;
+
+                d.onclick = () => this.playCard(c.id, true);
+
+                pHand.appendChild(d);
+
+            });
+
+
+
+            bHand.innerHTML = '';
+
+            this.botHand.forEach(() => {
+
+                const d = document.createElement('div');
+
+                d.className = 'card bot-card';
+
+                d.style.backgroundImage = `url('${ASSETS.back}')`;
+
+                bHand.appendChild(d);
+
+            });
+
+
+
+            pile.innerHTML = '';
+
+            this.playPile.slice(-3).forEach((c, i) => {
+
+                const d = document.createElement('div');
+
+                d.className = `card ${c.color}`;
+
+                d.style.backgroundImage = `url('${ASSETS[c.color]}')`;
+
+                d.style.transform = `rotate(${(i*8)-8}deg)`;
+
+                d.innerHTML = `<div class="card-label">${c.value}</div>`;
+
+                pile.appendChild(d);
+
+            });
+
+
+
+            orb.className = `orb-active ${this.currentColor}`;
+
+            orb.style.color = this.currentColor === 'pyro' ? '#ff4d4d' : this.currentColor === 'hydro' ? '#4d4dff' : this.currentColor === 'anemo' ? '#4dffcc' : '#ffcc4d';
+
+            document.getElementById('element-text').innerText = this.currentColor.toUpperCase();
+
+            document.getElementById('turn-text').innerText = this.turn === 'player' ? "YOUR TURN" : "BOT'S TURN";
+
+        }
+
+    }
+
+
+
+    const game = new UnoGame();
+
+</script>
+
+</body>
+
+</html>
